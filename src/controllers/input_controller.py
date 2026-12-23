@@ -1,0 +1,2 @@
+class InputContoller:
+    pass
