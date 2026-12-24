@@ -1,5 +1,6 @@
-from abc import ABC
+from abc import ABC, abstractmethod
+import pygame
 
 
-class AbstractView(ABC):
+class BaseView(pygame.sprite.Sprite, ABC):
     pass

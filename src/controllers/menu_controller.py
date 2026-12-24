@@ -1,10 +1,18 @@
 class MenuController:
-    pass
+    def __init__(self):
+        pass
 
+    def handle_menu_input(self, event):
+        pass
 
-class MainMenuController(MenuController):
-    pass
+    def start_game(self):
+        pass
 
+    def resume_game(self):
+        pass
 
-class PuseMenuContoller(MenuController):
-    pass
+    def restart_game(self):
+        pass
+
+    def quit_game(self):
+        pass

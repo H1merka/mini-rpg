@@ -1,29 +1,6 @@
-from view import AbstractView
+from src.views.view import BaseView
+from src.models import units
 
 
-class UnitView(AbstractView):
-    pass
-
-
-class PlayerView(UnitView):
-    pass
-
-
-class SkeletonView(UnitView):
-    pass
-
-
-class SlimeView(UnitView):
-    pass
-
-
-class RogueView(UnitView):
-    pass
-
-
-class WizardView(UnitView):
-    pass
-
-
-class ValkyrieView(UnitView):
+class UnitView(BaseView):
     pass

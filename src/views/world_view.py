@@ -1,5 +1,6 @@
-from view import AbstractView
+from src.views.view import BaseView
+from src.models.world import World
 
 
-class WorldView(AbstractView):
+class WorldView(BaseView):
     pass
