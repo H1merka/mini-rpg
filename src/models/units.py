@@ -10,7 +10,6 @@ from src.settings import GameConfig
 
 
 class Unit:
-
     def __init__(
         self,
         *,
@@ -80,16 +79,8 @@ class Unit:
 
     def set_facing(self, direction: pygame.Vector2) -> None:
 
-        if (
-            abs(direction.x) >= abs(direction.y)
-            and abs(direction.x) > 0.01
-        ):
-
-            self.facing = (
-                "right"
-                if direction.x >= 0
-                else "left"
-            )
+        if abs(direction.x) >= abs(direction.y) and abs(direction.x) > 0.01:
+            self.facing = "right" if direction.x >= 0 else "left"
 
     def start_attack_animation(self, duration: float) -> None:
 
@@ -113,12 +104,9 @@ class Unit:
         self.damage_flash_timer = 0.16
 
         if self.health == 0:
-
             self.is_alive = False
 
-            self.death_animation_timer = (
-                GameConfig.DEATH_ANIMATION_TIME
-            )
+            self.death_animation_timer = GameConfig.DEATH_ANIMATION_TIME
 
             self.body.velocity.update(0, 0)
 
@@ -129,7 +117,6 @@ class Unit:
     def heal(self, value: int) -> None:
 
         if self.is_alive:
-
             self.health = min(
                 self.max_health,
                 self.health + max(0, int(value)),
@@ -160,7 +147,6 @@ class Unit:
 
 
 class Player(Unit):
-
     def __init__(self, x: float, y: float) -> None:
 
         super().__init__(
@@ -174,13 +160,9 @@ class Player(Unit):
             sprite_key="player",
         )
 
-        self.attack_range = float(
-            GameConfig.PLAYER_ATTACK_RANGE
-        )
+        self.attack_range = float(GameConfig.PLAYER_ATTACK_RANGE)
 
-        self.attack_cooldown = float(
-            GameConfig.PLAYER_ATTACK_COOLDOWN
-        )
+        self.attack_cooldown = float(GameConfig.PLAYER_ATTACK_COOLDOWN)
 
         self.attack_timer = 0.0
 
@@ -201,7 +183,6 @@ class Player(Unit):
         rect = self.rect
 
         if self.facing == "left":
-
             return pygame.Rect(
                 rect.left - width + 5,
                 rect.centery - height // 2,
@@ -223,15 +204,12 @@ class Player(Unit):
 
         self.attack_timer = self.attack_cooldown
 
-        self.start_attack_animation(
-            GameConfig.PLAYER_ATTACK_ANIMATION_TIME
-        )
+        self.start_attack_animation(GameConfig.PLAYER_ATTACK_ANIMATION_TIME)
 
         return self.create_attack_rect()
 
 
 class Enemy(Unit):
-
     def __init__(
         self,
         *,
@@ -291,7 +269,6 @@ class Enemy(Unit):
         )
 
         if self.facing == "left":
-
             return pygame.Rect(
                 self.rect.left - length,
                 self.rect.centery - thickness // 2,
@@ -315,7 +292,6 @@ class Enemy(Unit):
     ) -> int:
 
         if not self.is_alive or not player.is_alive:
-
             self.body.velocity.update(0, 0)
 
             return 0
@@ -326,13 +302,11 @@ class Enemy(Unit):
         distance = direction.length()
 
         if distance <= self.attack_range:
-
             self.body.velocity.update(0, 0)
 
             self.set_facing(direction)
 
             if self.attack_timer <= 0:
-
                 self.attack_timer = self.attack_cooldown
 
                 self.start_attack_animation(0.20)
@@ -343,7 +317,6 @@ class Enemy(Unit):
             return 0
 
         if distance > 0:
-
             direction.normalize_ip()
 
             self.set_facing(direction)
@@ -363,7 +336,6 @@ class Mob(Enemy):
 
 
 class Slime(Mob):
-
     def __init__(self, x: float, y: float) -> None:
 
         super().__init__(
@@ -382,7 +354,6 @@ class Slime(Mob):
 
 
 class Skeleton(Mob):
-
     def __init__(self, x: float, y: float) -> None:
 
         super().__init__(
@@ -401,7 +372,6 @@ class Skeleton(Mob):
 
 
 class Boss(Enemy):
-
     def __init__(
         self,
         *,
@@ -449,7 +419,6 @@ class Boss(Enemy):
 
 
 class RogueBoss(Boss):
-
     def __init__(self, x: float, y: float) -> None:
 
         super().__init__(
@@ -528,7 +497,6 @@ class RogueBoss(Boss):
         self.update(dt)
 
         if self.dash_remaining > 0:
-
             dash_dt = min(
                 max(0.0, dt),
                 self.dash_remaining,
@@ -550,44 +518,28 @@ class RogueBoss(Boss):
                 and self.attack_effect_rect is not None
                 and self.attack_effect_rect.colliderect(player.rect)
             ):
-
                 self.dash_hit_applied = True
 
-                return (
-                    self.damage
-                    if random.random() <= self.hit_chance
-                    else 0
-                )
+                return self.damage if random.random() <= self.hit_chance else 0
 
             return 0
 
         direction = player.center - self.center
         distance = direction.length()
 
-        if (
-            distance <= self.attack_range
-            and self.attack_timer <= 0
-        ):
-
+        if distance <= self.attack_range and self.attack_timer <= 0:
             self._start_dash(player)
 
-            if (
-                self.attack_effect_rect
-                and self.attack_effect_rect.colliderect(player.rect)
+            if self.attack_effect_rect and self.attack_effect_rect.colliderect(
+                player.rect
             ):
-
                 self.dash_hit_applied = True
 
-                return (
-                    self.damage
-                    if random.random() <= self.hit_chance
-                    else 0
-                )
+                return self.damage if random.random() <= self.hit_chance else 0
 
             return 0
 
         if distance > 0:
-
             direction.normalize_ip()
 
             self.set_facing(direction)
@@ -603,7 +555,6 @@ class RogueBoss(Boss):
 
 
 class WizardBoss(Boss):
-
     def __init__(self, x: float, y: float) -> None:
 
         super().__init__(
@@ -638,11 +589,7 @@ class WizardBoss(Boss):
         direction = player.center - self.center
         distance = direction.length()
 
-        if (
-            distance <= self.attack_range
-            and self.attack_timer <= 0
-        ):
-
+        if distance <= self.attack_range and self.attack_timer <= 0:
             self.attack_timer = self.attack_cooldown
 
             self.start_attack_animation(0.55)
@@ -658,19 +605,12 @@ class WizardBoss(Boss):
 
             self.attack_effect_kind = "circle"
 
-            if (
-                distance <= self.area_radius
-                and random.random() <= self.hit_chance
-            ):
+            if distance <= self.area_radius and random.random() <= self.hit_chance:
                 return self.damage
 
             return 0
 
-        if (
-            distance > self.attack_range * 0.82
-            and distance > 0
-        ):
-
+        if distance > self.attack_range * 0.82 and distance > 0:
             direction.normalize_ip()
 
             self.set_facing(direction)
@@ -689,7 +629,6 @@ class WizardBoss(Boss):
 
 
 class ValkyrieBoss(Boss):
-
     def __init__(self, x: float, y: float) -> None:
 
         super().__init__(
@@ -723,11 +662,7 @@ class ValkyrieBoss(Boss):
         direction = player.center - self.center
         distance = direction.length()
 
-        if (
-            distance <= self.attack_range
-            and self.attack_timer <= 0
-        ):
-
+        if distance <= self.attack_range and self.attack_timer <= 0:
             self.attack_timer = self.attack_cooldown
 
             self.start_attack_animation(0.38)
@@ -739,11 +674,9 @@ class ValkyrieBoss(Boss):
             target_in_zone = False
 
             if distance <= self.melee_range:
-
                 width, height = 96, 86
 
                 if self.facing == "left":
-
                     self.attack_effect_rect = pygame.Rect(
                         self.rect.left - width + 8,
                         self.rect.centery - height // 2,
@@ -752,7 +685,6 @@ class ValkyrieBoss(Boss):
                     )
 
                 else:
-
                     self.attack_effect_rect = pygame.Rect(
                         self.rect.right - 8,
                         self.rect.centery - height // 2,
@@ -760,12 +692,9 @@ class ValkyrieBoss(Boss):
                         height,
                     )
 
-                target_in_zone = (
-                    self.attack_effect_rect.colliderect(player.rect)
-                )
+                target_in_zone = self.attack_effect_rect.colliderect(player.rect)
 
             else:
-
                 center = self.center
 
                 line_length = min(
@@ -802,10 +731,7 @@ class ValkyrieBoss(Boss):
                 projection = (
                     0.0
                     if length_squared == 0
-                    else (
-                        (px - center.x) * vx
-                        + (py - center.y) * vy
-                    ) / length_squared
+                    else ((px - center.x) * vx + (py - center.y) * vy) / length_squared
                 )
 
                 projection = max(
@@ -820,21 +746,18 @@ class ValkyrieBoss(Boss):
                     math.hypot(
                         px - nearest_x,
                         py - nearest_y,
-                    ) <= 42
+                    )
+                    <= 42
                 )
 
             self.attack_effect_kind = "rect"
 
-            if (
-                target_in_zone
-                and random.random() <= self.hit_chance
-            ):
+            if target_in_zone and random.random() <= self.hit_chance:
                 return self.damage
 
             return 0
 
         if distance > 92 and distance > 0:
-
             direction.normalize_ip()
 
             self.set_facing(direction)

@@ -2,20 +2,16 @@ import pygame
 
 from src.controllers.input_controller import InputController
 from src.controllers.menu_controller import MenuController
-
 from src.models.game_state import GamePhase, GameState
 from src.models.physics import PhysicsSystem
 from src.models.units import Player
 from src.models.world import LevelGenerator
-
 from src.settings import GameConfig, Paths
-
 from src.views.main_view import MainView
 from src.views.sound_manager import SoundManager
 
 
 class MainLoop:
-
     FOOTSTEP_INTERVAL = 0.36
 
     def __init__(self) -> None:
@@ -59,9 +55,7 @@ class MainLoop:
             return
 
         try:
-            self._window_icon = pygame.image.load(
-                str(path)
-            ).convert_alpha()
+            self._window_icon = pygame.image.load(str(path)).convert_alpha()
 
             pygame.display.set_icon(self._window_icon)
 
@@ -70,7 +64,6 @@ class MainLoop:
 
     def run(self) -> None:
         while self.state.is_running:
-
             dt = min(
                 self.clock.tick(self.config.FPS) / 1000.0,
                 0.05,
@@ -84,13 +77,11 @@ class MainLoop:
 
     def _handle_events(self) -> None:
         for event in self.input_controller.process_events():
-
             if event.type == pygame.QUIT:
                 self.state.is_running = False
                 continue
 
             if self.state.phase is GamePhase.PLAYING:
-
                 action = self.input_controller.handle_keyboard(event)
 
                 if action == "pause":
@@ -98,7 +89,6 @@ class MainLoop:
                     self.pause_game()
 
             else:
-
                 action = self.menu_controller.handle_menu_input(
                     event,
                     self.state,
@@ -126,7 +116,6 @@ class MainLoop:
             self.start_new_game()
 
         elif action == "main_menu":
-
             self.state.phase = GamePhase.MAIN_MENU
 
             self.state.player = None
@@ -141,9 +130,7 @@ class MainLoop:
 
             self.input_controller.clear()
 
-            self.sound.play_music_for_phase(
-                GamePhase.MAIN_MENU
-            )
+            self.sound.play_music_for_phase(GamePhase.MAIN_MENU)
 
         elif action == "quit":
             self.state.is_running = False
@@ -162,7 +149,6 @@ class MainLoop:
         self.state.elapsed_time += dt
 
         if self.state.message_timer > 0:
-
             self.state.message_timer = max(
                 0.0,
                 self.state.message_timer - dt,
@@ -177,7 +163,6 @@ class MainLoop:
         movement = self.input_controller.handle_player_movement()
 
         if movement.length_squared() > 0:
-
             player.set_facing(movement)
 
             self.physics.move_unit(
@@ -204,9 +189,7 @@ class MainLoop:
         remaining_mobs = []
 
         for mob in self.state.mobs:
-
             if mob.is_alive:
-
                 incoming_damage = mob.update_ai(
                     player,
                     dt,
@@ -225,7 +208,6 @@ class MainLoop:
                 remaining_mobs.append(mob)
 
             else:
-
                 mob.update(dt)
 
                 if mob.death_animation_timer > 0:
@@ -235,9 +217,7 @@ class MainLoop:
 
         # Появление босса после уничтожения обычных врагов.
         if not self.state.mobs and not self.state.boss_active:
-
             if world.boss_trigger_rect.colliderect(player.rect):
-
                 self.state.boss_active = True
 
                 self.state.message = "Появился босс!"
@@ -246,19 +226,12 @@ class MainLoop:
                 boss = self.state.boss
 
                 if boss is not None:
-                    self.sound.play(
-                        f"{boss.sprite_key}_spawn"
-                    )
+                    self.sound.play(f"{boss.sprite_key}_spawn")
 
         # Обновление босса.
         boss = self.state.boss
 
-        if (
-            self.state.boss_active
-            and boss is not None
-            and boss.is_alive
-        ):
-
+        if self.state.boss_active and boss is not None and boss.is_alive:
             incoming_damage = boss.update_ai(
                 player,
                 dt,
@@ -279,14 +252,11 @@ class MainLoop:
             and boss is not None
             and not boss.is_alive
         ):
-
             self.state.phase = GamePhase.VICTORY
 
             self.sound.play("victory")
 
-            self.sound.play_music_for_phase(
-                GamePhase.VICTORY
-            )
+            self.sound.play_music_for_phase(GamePhase.VICTORY)
 
         self.check_defeat()
 
@@ -295,7 +265,6 @@ class MainLoop:
         self._footstep_timer -= dt
 
         if self._footstep_timer <= 0:
-
             self.sound.play("footstep")
 
             self._footstep_timer = self.FOOTSTEP_INTERVAL
@@ -316,25 +285,20 @@ class MainLoop:
         self.sound.play("player_attack")
 
         for mob in self.state.mobs:
-
             if not mob.is_alive:
                 continue
 
             if attack_rect.colliderect(mob.rect):
-
                 killed = mob.get_hit(player.damage)
 
                 if killed:
-
                     player.heal(1)
 
                     self.state.score += 1
                     self.state.kills += 1
 
                     # Звук смерти конкретного вида моба.
-                    self.sound.play(
-                        f"{mob.sprite_key}_death"
-                    )
+                    self.sound.play(f"{mob.sprite_key}_death")
 
                 else:
                     self.sound.play("enemy_hit")
@@ -342,18 +306,11 @@ class MainLoop:
         # Проверка попадания по боссу.
         boss = self.state.boss
 
-        if (
-            self.state.boss_active
-            and boss is not None
-            and boss.is_alive
-        ):
-
+        if self.state.boss_active and boss is not None and boss.is_alive:
             if attack_rect.colliderect(boss.rect):
-
                 killed = boss.get_hit(player.damage)
 
                 if killed:
-
                     self.state.score += 1
                     self.state.kills += 1
 
@@ -396,11 +353,8 @@ class MainLoop:
         level = self.level_generator.generate()
 
         player = Player(
-            level.world.start_position.x
-            - self.config.PLAYER_WIDTH / 2,
-
-            level.world.start_position.y
-            - self.config.PLAYER_HEIGHT / 2,
+            level.world.start_position.x - self.config.PLAYER_WIDTH / 2,
+            level.world.start_position.y - self.config.PLAYER_HEIGHT / 2,
         )
 
         self.state = GameState(
@@ -417,42 +371,29 @@ class MainLoop:
 
         self.input_controller.clear()
 
-        self.sound.play_music_for_phase(
-            GamePhase.PLAYING
-        )
+        self.sound.play_music_for_phase(GamePhase.PLAYING)
 
     def pause_game(self) -> None:
 
         if self.state.phase is GamePhase.PLAYING:
-
             self.state.phase = GamePhase.PAUSED
 
             self.input_controller.clear()
 
-            self.sound.play_music_for_phase(
-                GamePhase.PAUSED
-            )
+            self.sound.play_music_for_phase(GamePhase.PAUSED)
 
     def resume_game(self) -> None:
 
         if self.state.phase is GamePhase.PAUSED:
-
             self.state.phase = GamePhase.PLAYING
 
-            self.sound.play_music_for_phase(
-                GamePhase.PLAYING
-            )
+            self.sound.play_music_for_phase(GamePhase.PLAYING)
 
     def check_victory(self) -> bool:
 
         boss = self.state.boss
 
-        if (
-            self.state.boss_active
-            and boss is not None
-            and not boss.is_alive
-        ):
-
+        if self.state.boss_active and boss is not None and not boss.is_alive:
             self.state.phase = GamePhase.VICTORY
 
             return True
@@ -464,14 +405,11 @@ class MainLoop:
         player = self.state.player
 
         if player is not None and not player.is_alive:
-
             self.state.phase = GamePhase.DEFEAT
 
             self.sound.play("defeat")
 
-            self.sound.play_music_for_phase(
-                GamePhase.DEFEAT
-            )
+            self.sound.play_music_for_phase(GamePhase.DEFEAT)
 
             return True
 

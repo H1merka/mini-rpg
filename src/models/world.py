@@ -1,9 +1,12 @@
 from __future__ import annotations
+
+import math
+import random
 from dataclasses import dataclass
 from enum import Enum, auto
-import random
-import math
+
 import pygame
+
 from src.models.units import BOSS_TYPES, MOB_TYPES, Boss, Mob
 from src.settings import GameConfig
 
@@ -24,8 +27,14 @@ class Tile:
 
 
 class TileMap:
-    def __init__(self, tiles: list[list[Tile]], *, start_cell: tuple[int, int],
-                 boss_cell: tuple[int, int], boss_room: pygame.Rect) -> None:
+    def __init__(
+        self,
+        tiles: list[list[Tile]],
+        *,
+        start_cell: tuple[int, int],
+        boss_cell: tuple[int, int],
+        boss_room: pygame.Rect,
+    ) -> None:
         self.tiles = tiles
         self.height = len(tiles)
         self.width = len(tiles[0]) if self.height else 0
@@ -33,7 +42,9 @@ class TileMap:
         self.boss_cell = boss_cell
         self.boss_room = boss_room
         total = max(1, self.width * self.height)
-        self.walkable_ratio = sum(tile.passable for row in tiles for tile in row) / total
+        self.walkable_ratio = (
+            sum(tile.passable for row in tiles for tile in row) / total
+        )
 
     def get_tile(self, column: int, row: int) -> Tile | None:
         if 0 <= column < self.width and 0 <= row < self.height:
@@ -89,10 +100,13 @@ class World:
 
 
 class MapGenerator:
-    def __init__(self, width: int = GameConfig.MAP_WIDTH,
-                 height: int = GameConfig.MAP_HEIGHT,
-                 min_walkable_ratio: float = GameConfig.MIN_WALKABLE_RATIO,
-                 seed: int | None = None) -> None:
+    def __init__(
+        self,
+        width: int = GameConfig.MAP_WIDTH,
+        height: int = GameConfig.MAP_HEIGHT,
+        min_walkable_ratio: float = GameConfig.MIN_WALKABLE_RATIO,
+        seed: int | None = None,
+    ) -> None:
         self.width = max(24, int(width))
         self.height = max(20, int(height))
         self.min_walkable_ratio = min(0.75, max(0.20, float(min_walkable_ratio)))
@@ -168,7 +182,9 @@ class MapGenerator:
     def _carve_brush(self, grid: list[list[bool]], x: int, y: int, radius: int) -> int:
         added = 0
         for row in range(max(1, y - radius), min(self.height - 1, y + radius + 1)):
-            for column in range(max(1, x - radius), min(self.width - 1, x + radius + 1)):
+            for column in range(
+                max(1, x - radius), min(self.width - 1, x + radius + 1)
+            ):
                 if not grid[row][column]:
                     grid[row][column] = True
                     added += 1
@@ -213,8 +229,10 @@ class LevelGenerator:
         boss_x = (tile_map.boss_cell[0] + 0.5) * tile_size
         boss_y = (tile_map.boss_cell[1] + 0.5) * tile_size
         boss_trigger = pygame.Rect(
-            round(boss_x - tile_size * 2), round(boss_y - tile_size * 2),
-            tile_size * 4, tile_size * 4,
+            round(boss_x - tile_size * 2),
+            round(boss_y - tile_size * 2),
+            tile_size * 4,
+            tile_size * 4,
         )
         world = World(
             tile_map=tile_map,
@@ -227,15 +245,22 @@ class LevelGenerator:
         start_cell = tile_map.start_cell
         boss_room = tile_map.boss_room
         spawn_cells = [
-            cell for cell in available
+            cell
+            for cell in available
             if math_distance(cell, start_cell) >= 6
             and not boss_room.inflate(4, 4).collidepoint(cell)
         ]
         if not spawn_cells:
-            spawn_cells = [cell for cell in available if cell != start_cell and cell != tile_map.boss_cell]
+            spawn_cells = [
+                cell
+                for cell in available
+                if cell != start_cell and cell != tile_map.boss_cell
+            ]
 
-        mob_count = min(self.rng.randint(GameConfig.MOB_COUNT_MIN, GameConfig.MOB_COUNT_MAX),
-                        len(spawn_cells))
+        mob_count = min(
+            self.rng.randint(GameConfig.MOB_COUNT_MIN, GameConfig.MOB_COUNT_MAX),
+            len(spawn_cells),
+        )
         self.rng.shuffle(spawn_cells)
         mobs: list[Mob] = []
         for column, row in spawn_cells[:mob_count]:

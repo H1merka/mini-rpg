@@ -6,7 +6,6 @@ from src.views.view import BaseView
 
 
 class WorldView(BaseView):
-
     ATLAS_CELL_SIZE = 16
 
     FLOOR_SOURCE_CELLS = (
@@ -35,24 +34,15 @@ class WorldView(BaseView):
         atlas_path = Paths.WALLS_FLOOR_ATLAS_PATH
 
         if not atlas_path.is_file():
-
-            print(
-                f"[WorldView] Атлас не найден: {atlas_path}"
-            )
+            print(f"[WorldView] Атлас не найден: {atlas_path}")
 
             return
 
         try:
-
-            atlas = pygame.image.load(
-                str(atlas_path)
-            ).convert_alpha()
+            atlas = pygame.image.load(str(atlas_path)).convert_alpha()
 
         except (pygame.error, OSError) as exc:
-
-            print(
-                f"[WorldView] Ошибка загрузки атласа: {exc}"
-            )
+            print(f"[WorldView] Ошибка загрузки атласа: {exc}")
 
             return
 
@@ -68,15 +58,9 @@ class WorldView(BaseView):
             GameConfig.COLORS.WALL,
         )
 
-        print(
-            f"[WorldView] Загружено текстур пола: "
-            f"{len(self.floor_tiles)}"
-        )
+        print(f"[WorldView] Загружено текстур пола: {len(self.floor_tiles)}")
 
-        print(
-            f"[WorldView] Загружено текстур стен: "
-            f"{len(self.wall_tiles)}"
-        )
+        print(f"[WorldView] Загружено текстур стен: {len(self.wall_tiles)}")
 
     def _extract_cells(
         self,
@@ -90,7 +74,6 @@ class WorldView(BaseView):
         atlas_rect = atlas.get_rect()
 
         for column, row in cells:
-
             source_rect = pygame.Rect(
                 column * self.ATLAS_CELL_SIZE,
                 row * self.ATLAS_CELL_SIZE,
@@ -101,13 +84,9 @@ class WorldView(BaseView):
             if not atlas_rect.contains(source_rect):
                 continue
 
-            source_tile = atlas.subsurface(
-                source_rect
-            ).copy()
+            source_tile = atlas.subsurface(source_rect).copy()
 
-            bounds = source_tile.get_bounding_rect(
-                min_alpha=8
-            )
+            bounds = source_tile.get_bounding_rect(min_alpha=8)
 
             if bounds.width == 0 or bounds.height == 0:
                 continue
@@ -154,12 +133,10 @@ class WorldView(BaseView):
         screen_width, screen_height = surface.get_size()
 
         if camera_target is None:
-
             camera_x = world.width / 2
             camera_y = world.height / 2
 
         else:
-
             camera_x = camera_target.rect.centerx
             camera_y = camera_target.rect.centery
 
@@ -178,24 +155,16 @@ class WorldView(BaseView):
 
         last_column = min(
             world.tile_map.width,
-            int(
-                (offset_x + screen_width)
-                // self.tile_size
-            ) + 2,
+            int((offset_x + screen_width) // self.tile_size) + 2,
         )
 
         last_row = min(
             world.tile_map.height,
-            int(
-                (offset_y + screen_height)
-                // self.tile_size
-            ) + 2,
+            int((offset_y + screen_height) // self.tile_size) + 2,
         )
 
         for row in range(first_row, last_row):
-
             for column in range(first_column, last_column):
-
                 tile = world.tile_map.get_tile(
                     column,
                     row,
@@ -205,29 +174,19 @@ class WorldView(BaseView):
                     continue
 
                 destination = pygame.Rect(
-                    round(
-                        column * self.tile_size - offset_x
-                    ),
-
-                    round(
-                        row * self.tile_size - offset_y
-                    ),
-
+                    round(column * self.tile_size - offset_x),
+                    round(row * self.tile_size - offset_y),
                     self.tile_size,
                     self.tile_size,
                 )
 
-                is_floor = (
-                    tile.tile_type is TileType.FLOOR
-                )
+                is_floor = tile.tile_type is TileType.FLOOR
 
                 if is_floor:
-
                     images = self.floor_tiles
                     background = GameConfig.COLORS.FLOOR_A
 
                 else:
-
                     images = self.wall_tiles
                     background = GameConfig.COLORS.WALL
 
@@ -238,10 +197,7 @@ class WorldView(BaseView):
                 )
 
                 if images:
-
-                    image_index = (
-                        tile.variant % len(images)
-                    )
+                    image_index = tile.variant % len(images)
 
                     surface.blit(
                         images[image_index],
@@ -249,7 +205,6 @@ class WorldView(BaseView):
                     )
 
                 else:
-
                     self._draw_fallback(
                         surface,
                         destination,
@@ -259,7 +214,6 @@ class WorldView(BaseView):
                     )
 
         if camera_target is not None:
-
             trigger = world.boss_trigger_rect.move(
                 -round(offset_x),
                 -round(offset_y),
@@ -283,7 +237,6 @@ class WorldView(BaseView):
     ) -> None:
 
         if is_floor:
-
             color = (
                 GameConfig.COLORS.FLOOR_A
                 if (row + column) % 2
@@ -304,7 +257,6 @@ class WorldView(BaseView):
             )
 
         else:
-
             pygame.draw.rect(
                 surface,
                 GameConfig.COLORS.WALL,
@@ -325,9 +277,6 @@ class WorldView(BaseView):
     ) -> pygame.Vector2:
 
         return pygame.Vector2(
-            camera_target.rect.centerx
-            - surface.get_width() / 2,
-
-            camera_target.rect.centery
-            - surface.get_height() / 2,
+            camera_target.rect.centerx - surface.get_width() / 2,
+            camera_target.rect.centery - surface.get_height() / 2,
         )

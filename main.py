@@ -1,4 +1,5 @@
 import pygame
+
 from src.controllers.game_controller import MainLoop
 
 

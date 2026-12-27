@@ -1,6 +1,6 @@
+import re
 import sys
 from pathlib import Path
-import re
 
 
 def get_base_path() -> Path:
@@ -10,5 +10,7 @@ def get_base_path() -> Path:
 
 
 def natural_sort_key(path: Path) -> tuple:
-    return tuple(int(part) if part.isdigit() else part.lower()
-                 for part in re.split(r"(\d+)", path.as_posix()))
+    return tuple(
+        int(part) if part.isdigit() else part.lower()
+        for part in re.split(r"(\d+)", path.as_posix())
+    )

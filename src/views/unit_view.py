@@ -9,7 +9,6 @@ from src.views.view import BaseView
 
 
 class UnitView(BaseView):
-
     IMAGE_EXTENSIONS = {
         ".png",
         ".webp",
@@ -54,21 +53,13 @@ class UnitView(BaseView):
             (
                 path
                 for path in root.rglob("*")
-                if (
-                    path.is_file()
-                    and path.suffix.lower() in self.IMAGE_EXTENSIONS
-                )
+                if (path.is_file() and path.suffix.lower() in self.IMAGE_EXTENSIONS)
             ),
             key=natural_sort_key,
         )
 
         for path in files:
-
-            descriptor = (
-                path.relative_to(root)
-                .as_posix()
-                .lower()
-            )
+            descriptor = path.relative_to(root).as_posix().lower()
 
             entity_name = next(
                 (
@@ -84,35 +75,22 @@ class UnitView(BaseView):
 
             action = self._detect_action(descriptor)
 
-            if (
-                action == "move"
-                and "left" in descriptor
-                and "right" not in descriptor
-            ):
+            if action == "move" and "left" in descriptor and "right" not in descriptor:
                 continue
 
             try:
-
-                image = pygame.image.load(
-                    str(path)
-                ).convert_alpha()
+                image = pygame.image.load(str(path)).convert_alpha()
 
             except (pygame.error, OSError) as exc:
-
-                print(
-                    f"[UnitView] Ошибка загрузки {path}: {exc}"
-                )
+                print(f"[UnitView] Ошибка загрузки {path}: {exc}")
 
                 continue
 
             frames = self._split_animation_strip(image)
 
-            self.animations[
-                (entity_name, action)
-            ].extend(frames)
+            self.animations[(entity_name, action)].extend(frames)
 
         for entity in self.ENTITY_ALIASES:
-
             loaded = [
                 action
                 for action in self.ACTION_ALIASES
@@ -120,20 +98,13 @@ class UnitView(BaseView):
             ]
 
             if loaded:
-                print(
-                    f"[UnitView] {entity}: "
-                    f"{', '.join(loaded)}"
-                )
+                print(f"[UnitView] {entity}: {', '.join(loaded)}")
 
     @classmethod
     def _detect_action(cls, descriptor: str) -> str:
 
         for action in ("death", "attack", "move", "idle"):
-
-            if any(
-                alias in descriptor
-                for alias in cls.ACTION_ALIASES[action]
-            ):
+            if any(alias in descriptor for alias in cls.ACTION_ALIASES[action]):
                 return action
 
         return "idle"
@@ -146,22 +117,14 @@ class UnitView(BaseView):
         width, height = image.get_size()
 
         if width >= height * 2 and width % height == 0:
-
             return [
-                image.subsurface(
-                    pygame.Rect(x, 0, height, height)
-                ).copy()
-
+                image.subsurface(pygame.Rect(x, 0, height, height)).copy()
                 for x in range(0, width, height)
             ]
 
         if height >= width * 2 and height % width == 0:
-
             return [
-                image.subsurface(
-                    pygame.Rect(0, y, width, width)
-                ).copy()
-
+                image.subsurface(pygame.Rect(0, y, width, width)).copy()
                 for y in range(0, height, width)
             ]
 
@@ -178,40 +141,29 @@ class UnitView(BaseView):
             return 0
 
         if animation_state == "attack":
-
             duration = max(
                 0.001,
                 float(unit.attack_animation_duration),
             )
 
-            elapsed = (
-                duration - unit.attack_animation_timer
-            )
+            elapsed = duration - unit.attack_animation_timer
 
             progress = elapsed / duration
 
         elif animation_state == "death":
-
             duration = max(
                 0.001,
                 GameConfig.DEATH_ANIMATION_TIME,
             )
 
-            elapsed = (
-                duration - unit.death_animation_timer
-            )
+            elapsed = duration - unit.death_animation_timer
 
             progress = elapsed / duration
 
         elif animation_state == "move":
-
-            return (
-                int(unit.movement_animation_timer * 10)
-                % frame_count
-            )
+            return int(unit.movement_animation_timer * 10) % frame_count
 
         else:
-
             return 0
 
         progress = max(
@@ -237,7 +189,6 @@ class UnitView(BaseView):
         offset = camera_offset or pygame.Vector2()
 
         for mob in state.mobs:
-
             self._draw_unit(
                 surface,
                 mob,
@@ -246,7 +197,6 @@ class UnitView(BaseView):
             )
 
         if state.boss_active and state.boss is not None:
-
             self._draw_boss_effect(
                 surface,
                 state.boss,
@@ -280,39 +230,28 @@ class UnitView(BaseView):
             -round(offset.y),
         )
 
-        if not screen_rect.colliderect(
-            surface.get_rect().inflate(100, 100)
-        ):
+        if not screen_rect.colliderect(surface.get_rect().inflate(100, 100)):
             return
 
         state_name = unit.animation_state
 
-        frames = self.animations.get(
-            (unit.sprite_key, state_name)
-        )
+        frames = self.animations.get((unit.sprite_key, state_name))
 
         if not frames:
-
-            frames = self.animations.get(
-                (unit.sprite_key, "idle")
-            )
+            frames = self.animations.get((unit.sprite_key, "idle"))
 
         if frames:
-
             frame_index = self._animation_frame_index(
                 unit,
-                state_name if (
-                    self.animations.get(
-                        (unit.sprite_key, state_name)
-                    )
-                ) else "idle",
+                state_name
+                if (self.animations.get((unit.sprite_key, state_name)))
+                else "idle",
                 len(frames),
             )
 
             image = frames[frame_index]
 
             if unit.facing == "left":
-
                 image = pygame.transform.flip(
                     image,
                     True,
@@ -332,18 +271,14 @@ class UnitView(BaseView):
             )
 
             if image.get_size() != target_size:
-
                 image = pygame.transform.scale(
                     image,
                     target_size,
                 )
 
-            draw_rect = image.get_rect(
-                midbottom=screen_rect.midbottom
-            )
+            draw_rect = image.get_rect(midbottom=screen_rect.midbottom)
 
             if unit.damage_flash_timer > 0:
-
                 image = image.copy()
 
                 image.fill(
@@ -354,7 +289,6 @@ class UnitView(BaseView):
             surface.blit(image, draw_rect)
 
         else:
-
             self._draw_fallback(
                 surface,
                 unit,
@@ -362,7 +296,6 @@ class UnitView(BaseView):
             )
 
         if show_health and unit.health < unit.max_health:
-
             self._draw_health_bar(
                 surface,
                 screen_rect,
@@ -395,7 +328,6 @@ class UnitView(BaseView):
             color = (255, 125, 125)
 
         if unit.sprite_key == "slime":
-
             pygame.draw.ellipse(
                 surface,
                 color,
@@ -403,7 +335,6 @@ class UnitView(BaseView):
             )
 
         else:
-
             pygame.draw.rect(
                 surface,
                 color,
@@ -411,11 +342,7 @@ class UnitView(BaseView):
                 border_radius=7,
             )
 
-        eye_x = (
-            rect.right - 9
-            if unit.facing == "right"
-            else rect.left + 9
-        )
+        eye_x = rect.right - 9 if unit.facing == "right" else rect.left + 9
 
         pygame.draw.circle(
             surface,
@@ -425,14 +352,9 @@ class UnitView(BaseView):
         )
 
         if unit.animation_state == "attack":
-
             sword = pygame.Rect(0, 0, 18, 5)
 
-            sword.midleft = (
-                rect.midright
-                if unit.facing == "right"
-                else rect.midleft
-            )
+            sword.midleft = rect.midright if unit.facing == "right" else rect.midleft
 
             if unit.facing == "left":
                 sword.x -= sword.width
@@ -462,9 +384,7 @@ class UnitView(BaseView):
 
         foreground = background.copy()
 
-        foreground.width = round(
-            width * max(0, health) / max(1, max_health)
-        )
+        foreground.width = round(width * max(0, health) / max(1, max_health))
 
         pygame.draw.rect(
             surface,
@@ -485,10 +405,7 @@ class UnitView(BaseView):
         offset: pygame.Vector2,
     ) -> None:
 
-        if (
-            boss.attack_effect_timer <= 0
-            or boss.attack_effect_rect is None
-        ):
+        if boss.attack_effect_timer <= 0 or boss.attack_effect_rect is None:
             return
 
         effect = boss.attack_effect_rect.move(
@@ -502,7 +419,6 @@ class UnitView(BaseView):
         )
 
         if boss.attack_effect_kind == "circle":
-
             pygame.draw.ellipse(
                 overlay,
                 (160, 75, 210, 48),
@@ -517,7 +433,6 @@ class UnitView(BaseView):
             )
 
         else:
-
             pygame.draw.rect(
                 overlay,
                 (210, 65, 80, 72),

@@ -23,10 +23,15 @@ class MenuController:
         "quit": "Выход",
     }
 
-    def get_buttons(self, screen_size: tuple[int, int], phase: GamePhase) -> dict[str, pygame.Rect]:
+    def get_buttons(
+        self, screen_size: tuple[int, int], phase: GamePhase
+    ) -> dict[str, pygame.Rect]:
         actions = self._ACTIONS.get(phase, ())
         width, height = screen_size
-        total_height = len(actions) * self.BUTTON_HEIGHT + max(0, len(actions) - 1) * self.BUTTON_GAP
+        total_height = (
+            len(actions) * self.BUTTON_HEIGHT
+            + max(0, len(actions) - 1) * self.BUTTON_GAP
+        )
         top = height // 2 + 25 - total_height // 2
         return {
             action: pygame.Rect(
@@ -41,8 +46,9 @@ class MenuController:
     def button_label(self, action: str) -> str:
         return self._KEYS.get(action, action)
 
-    def handle_menu_input(self, event: pygame.event.Event, state,
-                          screen_size: tuple[int, int]) -> str | None:
+    def handle_menu_input(
+        self, event: pygame.event.Event, state, screen_size: tuple[int, int]
+    ) -> str | None:
         if event.type == pygame.KEYDOWN:
             key = event.key
             if state.phase is GamePhase.MAIN_MENU:

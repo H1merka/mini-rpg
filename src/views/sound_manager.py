@@ -7,28 +7,21 @@ from src.settings import Paths
 
 
 class SoundManager:
-
     SOUND_FILES = {
         "player_attack": "ingame/player_attack.wav",
         "player_hit": "ingame/player_hit.wav",
         "player_death": "ingame/player_death.mp3",
-
         "enemy_attack": "ingame/enemy_attack.mp3",
         "enemy_hit": "ingame/enemy_hit.wav",
-
         "slime_death": "ingame/slime_death.mp3",
         "skeleton_death": "ingame/skeleton_death.mp3",
-
         "rogue_spawn": "ingame/rogue_spawn.mp3",
         "wizard_spawn": "ingame/wizard_spawn.mp3",
         "valkyrie_spawn": "ingame/valkyrie_spawn.mp3",
-
         "boss_death": "ingame/boss_death.mp3",
         "victory": "ingame/victory.mp3",
         "defeat": "ingame/defeat.mp3",
-
         "footstep": "ingame/footstep.wav",
-
         "ui_click": "ui/click_button.mp3",
         "ui_select": "ui/select_button.mp3",
     }
@@ -55,9 +48,7 @@ class SoundManager:
             if pygame.mixer.get_init() is None:
                 pygame.mixer.init()
 
-            pygame.mixer.set_num_channels(
-                max(24, pygame.mixer.get_num_channels())
-            )
+            pygame.mixer.set_num_channels(max(24, pygame.mixer.get_num_channels()))
 
             self.enabled = pygame.mixer.get_init() is not None
 
@@ -69,7 +60,6 @@ class SoundManager:
 
     def _load_sounds(self) -> None:
         for sound_name, relative_path in self.SOUND_FILES.items():
-
             path = Paths.SOUNDS_PATH / relative_path
 
             if not path.is_file():
@@ -122,7 +112,6 @@ class SoundManager:
         path = self.MUSIC_BY_PHASE.get(phase)
 
         if path is None or not path.is_file():
-
             if phase is GamePhase.PAUSED:
                 pygame.mixer.music.pause()
 

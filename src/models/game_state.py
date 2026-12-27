@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 from enum import Enum, auto
+
 from src.models.units import Boss, Mob, Player
 from src.models.world import World
 
