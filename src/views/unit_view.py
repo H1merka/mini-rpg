@@ -1,5 +1,3 @@
-"""Отрисовка игровых сущностей и загрузка покадровых спрайтов."""
-
 from collections import defaultdict
 from pathlib import Path
 
@@ -48,8 +46,6 @@ class UnitView(BaseView):
             if entity_name is None:
                 continue
 
-            # Определяем одно состояние на файл. Порядок важен: например,
-            # player_attack_right.png относится к attack, а не к move.
             if any(alias in descriptor for alias in self.ACTION_ALIASES["death"]):
                 action = "death"
             elif any(alias in descriptor for alias in self.ACTION_ALIASES["attack"]):
@@ -59,7 +55,6 @@ class UnitView(BaseView):
             elif any(alias in descriptor for alias in self.ACTION_ALIASES["idle"]):
                 action = "idle"
             else:
-                # Одиночный файл player.png/slime.png считаем кадром стояния.
                 action = "idle"
 
             if action == "move" and "left" in descriptor and "right" not in descriptor:
@@ -85,12 +80,6 @@ class UnitView(BaseView):
 
     @staticmethod
     def _split_animation_strip(image: pygame.Surface) -> list[pygame.Surface]:
-        """Разрезает горизонтальную/вертикальную полосу на квадратные кадры.
-
-        Если изображение не похоже на однорядную/одноколоночную полосу,
-        трактует его как один кадр. Для спрайт-листов с нестандартной сеткой
-        лучше разместить отдельные кадры в каталоге соответствующего состояния.
-        """
         width, height = image.get_size()
         if width >= height * 2 and width % height == 0:
             return [image.subsurface(pygame.Rect(x, 0, height, height)).copy()

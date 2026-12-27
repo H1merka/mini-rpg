@@ -1,5 +1,3 @@
-"""Главный игровой цикл и координация моделей, контроллеров и представлений."""
-
 import pygame
 
 from src.controllers.input_controller import InputController

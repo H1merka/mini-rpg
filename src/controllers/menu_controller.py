@@ -1,5 +1,3 @@
-"""Обработка действий стартового меню, паузы и экранов завершения."""
-
 import pygame
 
 from src.models.game_state import GamePhase

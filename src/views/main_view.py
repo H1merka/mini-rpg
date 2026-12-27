@@ -1,5 +1,3 @@
-"""Главное представление, объединяющее мир, юнитов и UI."""
-
 import pygame
 
 from src.models.game_state import GamePhase, GameState

@@ -1,5 +1,3 @@
-"""HUD, меню, индикаторы здоровья и экраны завершения игры."""
-
 import pygame
 
 from src.models.game_state import GamePhase, GameState

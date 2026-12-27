@@ -39,6 +39,8 @@ class Paths:
     PAUSE_MENU_MUSIC_PATH: Path = MUSIC_PATH / "pause_menu.mp3"
 
     SOUNDS_PATH: Path = ASSETS_PATH / "sounds"
+    
+
     SPRITES_PATH: Path = ASSETS_PATH / "sprites"
     UI_PATH: Path = ASSETS_PATH / "ui"
 
@@ -61,10 +63,10 @@ class GameConfig:
     MAP_GENERATION_ATTEMPTS = 12
 
     PLAYER_SPEED = 210.0
-    PLAYER_MAX_HP = 1000
+    PLAYER_MAX_HP = 200
     PLAYER_WIDTH = 34
     PLAYER_HEIGHT = 38
-    PLAYER_DAMAGE = 100
+    PLAYER_DAMAGE = 10
     PLAYER_ATTACK_RANGE = 66
     PLAYER_ATTACK_COOLDOWN = 0.38
 
