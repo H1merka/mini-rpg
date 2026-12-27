@@ -2,12 +2,13 @@ import pygame
 from src.controllers.game_controller import MainLoop
 
 
-def main():
+def main() -> None:
     pygame.init()
-    game = MainLoop()
-    game.run()
-
-    pygame.quit()
+    try:
+        game = MainLoop()
+        game.run()
+    finally:
+        pygame.quit()
 
 
 if __name__ == "__main__":
